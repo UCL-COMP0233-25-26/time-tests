@@ -1,5 +1,5 @@
 import datetime
-
+import requests
 
 def time_range(start_time, end_time, number_of_intervals=1, gap_between_intervals_s=0):
 
@@ -27,6 +27,22 @@ def compute_overlap_time(range1, range2):
             else:
                 overlap_time.append((low, high))
     return overlap_time
+
+def iss_passes(id=25544,lat=0,lng=0,alt=0,days=10,min_visibility=50,api_key="33Q884-HFUV8K-SCS3LG-55CU"):
+    base = f"https://api.n2yo.com/rest/v1/satellite/visualpasses/{id}/{lat}/{lng}/{alt}/{days}/{min_visibility}/50&apiKey={api_key}"
+    response = requests.get(base)
+    time_ranges = []
+    if response.status_code == 200:
+        result = response.json()
+
+        if 'passes' in result.keys():
+            for pass_record in result['passes']:
+                start = datetime.datetime.fromtimestamp(pass_record['startUTC'])
+                end =  datetime.datetime.fromtimestamp(pass_record['endUTC'])
+                time_ranges.append(time_range(str(start),str(end)))
+            return(time_ranges)
+    else:
+        print ("Failed to retrieve data")
 
 if __name__ == "__main__":
     large = time_range("2010-01-12 10:00:00", "2010-01-12 12:00:00")
